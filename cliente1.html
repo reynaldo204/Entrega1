@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<h2>PoliMarket — Cliente Web</h2>
+
+<button onclick="listarProductos()">Ver Productos</button>
+
+<h3>Registrar Venta</h3>
+Producto: <input id="productoId" value="P001">
+Cantidad: <input id="cantidad" type="number" value="1">
+<button onclick="registrarVenta()">Registrar Venta</button>
+
+<table border="1" id="productosTabla">
+    <thead>
+        <tr>
+            <th>ID</th><th>Nombre</th><th>Precio</th><th>Stock</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<pre id="salida"></pre>
+
+<script>
+const API = "http://localhost:3000";
+
+async function listarProductos() {
+    const res = await fetch(API + "/api/productos");
+    const data = await res.json();
+    const tbody = document.querySelector("#productosTabla tbody");
+    tbody.innerHTML = "";
+    data.forEach(p => tbody.innerHTML += `<tr><td>${p.id}</td><td>${p.nombre}</td><td>${p.precio}</td><td>${p.stock}</td></tr>`);
+}
+
+async function registrarVenta() {
+    const venta = {
+        vendedorId: "V001",
+        clienteId: "C001",
+        items: [
+            { productoId: document.getElementById("productoId").value,
+              cantidad: Number(document.getElementById("cantidad").value) }
+        ]
+    };
+
+    const res = await fetch(API + "/api/ventas", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(venta)
+    });
+
+    const data = await res.json();
+    document.getElementById("salida").innerText = JSON.stringify(data, null, 2);
+
+    listarProductos();
+}
+</script>
+
+</body>
+</html>
